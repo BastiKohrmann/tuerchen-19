@@ -32,6 +32,8 @@
   button.right { background: #2f5d46; border-color: #2f5d46; color: #fff; }
   .foto { display: block; max-width: 100%; max-height: 55vh; margin: 14px auto 6px; border-radius: 14px; border: 3px solid #c9a35c; }
   .song { position: relative; z-index: 1; width: 100%; max-width: 440px; height: 220px; margin-top: 16px; border: 0; border-radius: 16px; }
+  .galerie { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+  .galerie img { width: 30%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 8px; border: 2px solid #c9a35c; }
   .dots { display: flex; justify-content: center; gap: 8px; }
   .dots i { width: 11px; height: 11px; border-radius: 50%; background: #e3d3b4; }
   .dots i.on { background: #8e1f24; }
@@ -73,6 +75,9 @@ const QUIZ = [
     nope: { "2": "Also bitte, das ist Grundwissen! 📚",
             "3": "Drei? Das ist Grundwissen! Hast du mich überhaupt je angeschaut? 👀" } }
 ];
+
+const FOTOS = ["date.jpg", "foto2.jpg", "foto3.jpg", "foto4.jpg", "handgelenk.jpg"]; // je Frage eins
+const GALERIE = [...FOTOS, "foto1.jpg", "foto5.jpg"];
 
 const app = document.getElementById("app");
 const shuffle = l => l.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
@@ -122,7 +127,7 @@ function question(i) {
 }
 
 function reward(i) {
-  screen(`<h1>Richtig! ❤️</h1><img class="foto" src="foto${i + 1}.jpg" alt="Foto von uns">`,
+  screen(`<h1>Richtig! ❤️</h1><img class="foto" src="${FOTOS[i]}" alt="Foto von uns">`,
     [[i + 1 < QUIZ.length ? "Weiter ➜" : "Zum Gutschein 🎁", () => question(i + 1), "primary"]]);
 }
 
@@ -138,7 +143,8 @@ function coupon() {
   screen('<div class="icon">🎉</div><h1>Alles richtig!</h1><p>Du kennst mich wirklich gut, Melina.</p>' +
     '<div class="coupon">🎁 Gutschein 🎁<strong>☕ Ein Kaffee-Date<br>in Würzburg</strong>' +
     '<p>Für Melina. Einzulösen, wann immer du magst. Ich lade dich ein. ❤️</p></div>' +
-    '<p style="margin-top:14px;font-size:.9rem">📸 Mach einen Screenshot, damit du ihn nicht verlierst.</p>', []);
+    '<p style="margin-top:14px;font-size:.9rem">📸 Mach einen Screenshot, damit du ihn nicht verlierst.</p>' +
+    `<div class="galerie">${GALERIE.map(f => `<img src="${f}" alt="Foto von uns">`).join("")}</div>`, []);
 }
 
 for (let n = 0; n < 35; n++) {
