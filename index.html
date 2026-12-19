@@ -77,7 +77,7 @@ const QUIZ = [
 ];
 
 const FOTOS = ["date.jpg", "foto2.jpg", "foto3.jpg", "foto4.jpg", "handgelenk.jpg"]; // je Frage eins
-const GALERIE = [...FOTOS, "foto1.jpg", "foto5.jpg"];
+const GALERIE = [...FOTOS.filter(f => f !== "handgelenk.jpg"), "foto1.jpg", "foto5.jpg"];
 
 const app = document.getElementById("app");
 const shuffle = l => l.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
