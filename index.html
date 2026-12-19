@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Türchen 19 🎄</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px;
+    font-family: Georgia, "Times New Roman", serif; color: #3b2418;
+    background: radial-gradient(circle at 50% 0%, #2f5d46, #12271e 70%); overflow-x: hidden;
+  }
+  main {
+    position: relative; z-index: 1; width: 100%; max-width: 440px; text-align: center;
+    background: #fbf5ea; border-radius: 24px; padding: 32px 22px;
+    border: 3px solid #c9a35c; box-shadow: 0 20px 60px #0008;
+  }
+  h1 { font-size: 1.8rem; color: #8e1f24; margin-bottom: 12px; line-height: 1.25; }
+  h2 { font-size: 1.35rem; margin: 14px 0 20px; line-height: 1.35; }
+  p { line-height: 1.55; }
+  .icon { font-size: 3.2rem; margin-bottom: 8px; }
+  button {
+    display: block; width: 100%; margin-top: 12px; padding: 15px; cursor: pointer;
+    font: inherit; font-size: 1.05rem; color: inherit; background: #fff;
+    border: 2px solid #e3d3b4; border-radius: 14px; transition: transform .1s, border-color .2s;
+  }
+  button:hover, button:focus-visible { border-color: #c9a35c; }
+  button:active { transform: scale(.97); }
+  button.primary, button.primary:hover { background: #8e1f24; border-color: #8e1f24; color: #fff; }
+  button.right { background: #2f5d46; border-color: #2f5d46; color: #fff; }
+  .dots { display: flex; justify-content: center; gap: 8px; }
+  .dots i { width: 11px; height: 11px; border-radius: 50%; background: #e3d3b4; }
+  .dots i.on { background: #8e1f24; }
+  .coupon {
+    margin-top: 18px; padding: 24px 16px; border: 3px dashed #8e1f24; border-radius: 16px;
+    background: linear-gradient(145deg, #fff, #f6e7c8);
+  }
+  .coupon strong { display: block; font-size: 1.7rem; color: #8e1f24; margin: 8px 0; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-9px); } 75% { transform: translateX(9px); } }
+  .snow { position: fixed; top: -30px; color: #fff; pointer-events: none; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } .shake { animation: none; } }
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<script>
+// Die richtige Antwort steht jeweils an erster Stelle, angezeigt wird gemischt.
+const QUIZ = [
+  { q: "Wo war unser erstes Date?", icon: "💘",
+    a: ["Locanda Würzburg", "Hans im Glück", "Sushi"],
+    nope: { "Hans im Glück": "Hans im Glück? Mit welchem Hans warst du denn da? 🤨",
+            "Sushi": "Roher Fisch und erste Liebe? Netter Versuch. 🍣" } },
+  { q: "Was trinke ich am liebsten?", icon: "🥤",
+    a: ["Johannisbeersaftschorle", "Apfelschorle", "Fanta"],
+    nope: { "Apfelschorle": "Apfelschorle? Ich bin doch kein Kindergeburtstag. 🍏",
+            "Fanta": "Fanta?! Wir müssen reden. 🍊" } },
+  { q: "Wo war unser erster gemeinsamer Urlaub zu zweit?", icon: "🧳",
+    a: ["München", "Berlin", "Stuttgart"],
+    nope: { "Berlin": "Berlin? Schön wär's. Wer war da bitte mit dir? 🐻",
+            "Stuttgart": "Stuttgart als Traumurlaub? So schlimm steht es noch nicht um uns. 🚧" } },
+  { q: "Was mache ich morgens als Erstes?", icon: "⏰",
+    a: ["Die Spange aus dem Mund nehmen", "Auf Snooze drücken", "300 Liegestütze"],
+    nope: { "Auf Snooze drücken": "Mit Spange im Mund snoozen? Erst das Wichtige! 😴",
+            "300 Liegestütze": "300 Liegestütze? Danke fürs Kompliment, aber nein. 💪😂" } },
+  { q: "Wie viele Muttermale habe ich auf meinem linken Handgelenk?", icon: "🔍",
+    a: ["1", "2", "3"], sorted: true,
+    nope: { "2": "Also bitte, das ist Grundwissen! 📚",
+            "3": "Drei? Das ist Grundwissen! Hast du mich überhaupt je angeschaut? 👀" } }
+];
+
+const app = document.getElementById("app");
+const shuffle = l => l.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(p => p[1]);
+
+function screen(html, buttons) {
+  app.innerHTML = html;
+  for (const [label, onClick, cls] of buttons) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.className = cls || "";
+    b.onclick = () => onClick(b);
+    app.append(b);
+  }
+}
+
+function start() {
+  screen('<div class="icon">🚪🎄</div><h1>Türchen 19<br>für Melina</h1>' +
+    '<p>Hinter diesem Türchen wartet eine Überraschung. Aber erst musst du beweisen, dass du mich kennst. 5 Fragen, los geht\'s!</p>',
+    [["Türchen öffnen ✨", () => question(0), "primary"]]);
+}
+
+function question(i) {
+  if (i === QUIZ.length) return coupon();
+  const { q, icon, a, sorted } = QUIZ[i];
+  const dots = QUIZ.map((_, n) => `<i class="${n <= i ? "on" : ""}"></i>`).join("");
+  let locked = false;
+  screen(`<div class="dots">${dots}</div><h2><div class="icon">${icon}</div>${q}</h2>`,
+    (sorted ? a : shuffle(a)).map(label => [label, b => {
+      if (locked) return;
+      if (label !== a[0]) return wrong(i, label);
+      locked = true;
+      b.classList.add("right");
+      setTimeout(() => question(i + 1), 700);
+    }]));
+}
+
+function wrong(i, label) {
+  screen(`<div class="icon">🙈</div><h1>Falsch!</h1><p>${QUIZ[i].nope[label]}</p>`,
+    [["Nochmal versuchen", () => question(i), "primary"]]);
+  app.classList.remove("shake");
+  void app.offsetWidth; // Animation neu starten
+  app.classList.add("shake");
+}
+
+function coupon() {
+  screen('<div class="icon">🎉</div><h1>Alles richtig!</h1><p>Du kennst mich wirklich gut, Melina.</p>' +
+    '<div class="coupon">🎁 Gutschein 🎁<strong>☕ Ein Kaffee-Date<br>in Würzburg</strong>' +
+    '<p>Für Melina. Einzulösen, wann immer du magst. Ich lade dich ein. ❤️</p></div>' +
+    '<p style="margin-top:14px;font-size:.9rem">📸 Mach einen Screenshot, damit du ihn nicht verlierst.</p>', []);
+}
+
+for (let n = 0; n < 35; n++) {
+  const f = document.createElement("span");
+  f.className = "snow";
+  f.textContent = "❄";
+  f.setAttribute("aria-hidden", "true");
+  f.style.cssText = `left:${Math.random() * 98}vw;font-size:${8 + Math.random() * 14}px;` +
+    `opacity:${.3 + Math.random() * .6};animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 16}s`;
+  document.body.append(f);
+}
+start();
+</script>
+</body>
+</html>
