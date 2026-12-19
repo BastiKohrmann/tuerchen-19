@@ -31,6 +31,7 @@
   button.primary, button.primary:hover { background: #8e1f24; border-color: #8e1f24; color: #fff; }
   button.right { background: #2f5d46; border-color: #2f5d46; color: #fff; }
   .foto { display: block; max-width: 100%; max-height: 55vh; margin: 14px auto 6px; border-radius: 14px; border: 3px solid #c9a35c; }
+  .song { position: relative; z-index: 1; width: 100%; max-width: 440px; height: 220px; margin-top: 16px; border: 0; border-radius: 16px; }
   .dots { display: flex; justify-content: center; gap: 8px; }
   .dots i { width: 11px; height: 11px; border-radius: 50%; background: #e3d3b4; }
   .dots i.on { background: #8e1f24; }
@@ -90,7 +91,19 @@ function screen(html, buttons) {
 function start() {
   screen('<div class="icon">🚪🎄</div><h1>Türchen 19<br>für Melina</h1>' +
     '<p>Hinter diesem Türchen wartet eine Überraschung. Aber erst musst du beweisen, dass du mich kennst. 5 Fragen, los geht\'s!</p>',
-    [["Türchen öffnen ✨", () => question(0), "primary"]]);
+    [["Türchen öffnen ✨", () => { music(); question(0); }, "primary"]]);
+}
+
+// Offizielles Video, liegt außerhalb von #app und läuft deshalb beim Bildschirmwechsel weiter.
+function music() {
+  if (document.querySelector(".song")) return;
+  const f = document.createElement("iframe");
+  f.className = "song";
+  f.title = "All I Want for Christmas Is You";
+  f.allow = "autoplay; encrypted-media";
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  f.src = "https://www.youtube-nocookie.com/embed/yXQViqx6GMY?autoplay=1&playsinline=1";
+  app.after(f);
 }
 
 function question(i) {
